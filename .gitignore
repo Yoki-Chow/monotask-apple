@@ -1,0 +1,12 @@
+# xcodegen 与 Xcode 生成物，由 project.yml 重建
+Monotask.xcodeproj/
+Support/Info.plist
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# SPM 构建产物与本地数据库
+core/.build/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

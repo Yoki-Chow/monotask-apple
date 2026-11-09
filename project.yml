@@ -1,0 +1,39 @@
+name: Monotask
+
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+packages:
+  MonotaskCore:
+    path: core
+
+targets:
+  Monotask:
+    type: application
+    platform: iOS
+    sources:
+      - MonotaskApp
+    dependencies:
+      - package: MonotaskCore
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleDisplayName: monotask
+        UILaunchScreen: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.monotask.app
+
+schemes:
+  Monotask:
+    build:
+      targets:
+        Monotask: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+    archive:
+      config: Release
