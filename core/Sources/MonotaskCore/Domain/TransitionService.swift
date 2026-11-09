@@ -139,7 +139,6 @@ public final class TransitionService {
         (try database.hlcClock.tick().value, nowMillis())
     }
 
-    /// task_items 行变更单点：keep 不动列，set 写列，hlc/updatedAt 每次必打。
     private func patch(_ db: Database, _ id: String,
                        kind: Field<Kind> = .keep,
                        status: Field<Status> = .keep,

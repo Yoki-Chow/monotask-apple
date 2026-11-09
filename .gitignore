@@ -5,7 +5,6 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 
-# SPM 构建产物与本地数据库
 core/.build/
 *.sqlite
 *.sqlite-wal

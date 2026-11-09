@@ -44,7 +44,7 @@ public final class AppDatabase {
         return try AppDatabase(path: directory.appendingPathComponent("db.sqlite").path)
     }
 
-    /// hlc/updatedAt 单点：task_items 与 tombstones 的一切写必经此处，保证每次变更必打新标。
+    /// 一切行变更必打新 hlc + updatedAt，契约依据 contracts/schema.md（改数据必打 hlc）。
     private func stamp() throws -> (hlc: String, updatedAt: Int) {
         (try hlcClock.tick().value, Self.wallClockMillis())
     }
@@ -132,7 +132,7 @@ public final class AppDatabase {
         return item
     }
 
-    /// 单事务：先 INSERT OR REPLACE 留 tombstone，再物理删行，返回删除条数。
+    /// 物理删除前必先写 tombstone：同步侧靠它传播删除事件（contracts/schema.md 物理删除门控）。
     private func purgeMatching(_ db: Database, where clause: String, filterArguments: [DatabaseValue]) throws -> Int {
         let expired = try TaskItem.fetchAll(
             db, sql: "SELECT * FROM \"task_items\" WHERE \(clause)",
