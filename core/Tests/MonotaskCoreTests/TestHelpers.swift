@@ -8,7 +8,9 @@ enum TestHelpers {
     }
 
     static func tempDatabasePath() -> String {
-        let directory = NSTemporaryDirectory() + "monotask-core-" + UUID().uuidString
+        let directory = (NSTemporaryDirectory() as NSString)
+            .appendingPathComponent("monotask-core-" + UUID().uuidString)
+        try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
         return (directory as NSString).appendingPathComponent("db.sqlite")
     }
 
@@ -58,7 +60,7 @@ enum TestHelpers {
 
     static func firstValue(of feed: ItemsFeed) async throws -> [TaskItem] {
         var iterator = feed.makeAsyncIterator()
-        guard let first = await iterator.next() else {
+        guard let first = try await iterator.next() else {
             XCTFail("ItemsFeed 未发射首值")
             return []
         }

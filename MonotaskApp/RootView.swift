@@ -38,8 +38,12 @@ struct RootView: View {
             }
         }
         .task {
-            for await items in model.database.watchInbox() {
-                inboxCount = items.count
+            do {
+                for try await items in model.database.watchInbox() {
+                    inboxCount = items.count
+                }
+            } catch {
+                inboxCount = 0
             }
         }
     }

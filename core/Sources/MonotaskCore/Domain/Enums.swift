@@ -4,7 +4,7 @@ import GRDB
 public enum Kind: String, Codable, Sendable, DatabaseValueConvertible {
     case inbox, project, action, someday, waiting, reference
 
-    public var databaseStorageValue: DatabaseValue { rawValue.databaseStorageValue }
+    public var databaseStorageValue: DatabaseValue { rawValue.databaseValue }
 
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Kind? {
         guard let raw = String.fromDatabaseValue(dbValue) else { return nil }
@@ -16,7 +16,7 @@ public enum Kind: String, Codable, Sendable, DatabaseValueConvertible {
 public enum Status: String, Codable, Sendable, DatabaseValueConvertible {
     case inbox, active, completed, archived, trashed
 
-    public var databaseStorageValue: DatabaseValue { rawValue.databaseStorageValue }
+    public var databaseStorageValue: DatabaseValue { rawValue.databaseValue }
 
     public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> Status? {
         guard let raw = String.fromDatabaseValue(dbValue) else { return nil }

@@ -140,8 +140,8 @@ final class TransitionTests: XCTestCase {
         try TestHelpers.seedTag(db, id: "tag-1", name: "在家中")
         _ = try TestHelpers.seedItem(db, id: "proj-1", kind: .project, status: .active)
         _ = try TestHelpers.seedItem(db, id: "r-1", kind: .action, status: .active,
-                                      note: "备注", parentID: "proj-1", estimatedMinutes: 30,
-                                      scheduledAt: now, recurrenceDays: 7)
+                                      note: "备注", parentID: "proj-1",
+                                      scheduledAt: now, estimatedMinutes: 30, recurrenceDays: 7)
         try TestHelpers.seedItemTag(db, itemID: "r-1", tagID: "tag-1")
 
         let old = try tx.complete("r-1")

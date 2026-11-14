@@ -12,15 +12,15 @@ public struct ItemsFeed: AsyncSequence {
     }
 
     public struct AsyncIterator: AsyncIteratorProtocol {
-        let advance: () async -> [TaskItem]?
+        let advance: () async throws -> [TaskItem]?
 
-        public mutating func next() async -> [TaskItem]? {
-            await advance()
+        public mutating func next() async throws -> [TaskItem]? {
+            try await advance()
         }
     }
 
     public func makeAsyncIterator() -> AsyncIterator {
         var inner = source.makeAsyncIterator()
-        return AsyncIterator(advance: { await inner.next() })
+        return AsyncIterator(advance: { try await inner.next() })
     }
 }

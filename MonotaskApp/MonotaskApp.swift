@@ -6,7 +6,7 @@ struct MonotaskApp: App {
 
     init() {
         do {
-            model = AppModel.live()
+            model = try AppModel.live()
         } catch {
             fatalError("本地建库失败，monotask 无法继续：\(error)")
         }

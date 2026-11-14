@@ -16,13 +16,20 @@ final class ProjectionTests: XCTestCase {
         XCTAssertTrue(actionIds.contains(action.id))
         XCTAssertTrue(actionIds.contains(child.id))
 
-        XCTAssertEqual(try await TestHelpers.firstValue(of: db.watchWaiting()).map(\.title), ["w"])
-        XCTAssertEqual(try await TestHelpers.firstValue(of: db.watchSomeday()).map(\.title), ["s"])
-        XCTAssertEqual(try await TestHelpers.firstValue(of: db.watchReference()).map(\.title), ["r"])
-        XCTAssertEqual(try await TestHelpers.firstValue(of: db.watchProjects()).map(\.title), ["p"])
-        XCTAssertEqual(try await TestHelpers.firstValue(of: db.watchChildren(projectID: project.id)).map(\.id), [child.id])
-        XCTAssertTrue(try await TestHelpers.firstValue(of: db.watchArchived()).isEmpty)
-        XCTAssertTrue(try await TestHelpers.firstValue(of: db.watchTrashed()).isEmpty)
+        let waitingTitles = try await TestHelpers.firstValue(of: db.watchWaiting()).map(\.title)
+        XCTAssertEqual(waitingTitles, ["w"])
+        let somedayTitles = try await TestHelpers.firstValue(of: db.watchSomeday()).map(\.title)
+        XCTAssertEqual(somedayTitles, ["s"])
+        let referenceTitles = try await TestHelpers.firstValue(of: db.watchReference()).map(\.title)
+        XCTAssertEqual(referenceTitles, ["r"])
+        let projectTitles = try await TestHelpers.firstValue(of: db.watchProjects()).map(\.title)
+        XCTAssertEqual(projectTitles, ["p"])
+        let childrenIds = try await TestHelpers.firstValue(of: db.watchChildren(projectID: project.id)).map(\.id)
+        XCTAssertEqual(childrenIds, [child.id])
+        let archived = try await TestHelpers.firstValue(of: db.watchArchived())
+        XCTAssertTrue(archived.isEmpty)
+        let trashed = try await TestHelpers.firstValue(of: db.watchTrashed())
+        XCTAssertTrue(trashed.isEmpty)
     }
 
     func test_watchActionsOrdersScheduledBeforeUnscheduled() async throws {
@@ -50,7 +57,8 @@ final class ProjectionTests: XCTestCase {
         XCTAssertTrue(ids.contains(child.id), "父项目挂标签命中")
         XCTAssertFalse(ids.contains(untagged.id))
 
-        XCTAssertTrue(try await TestHelpers.firstValue(of: db.watchActionsTagged([])).isEmpty, "空集恒空")
+        let untaggedByEmpty = try await TestHelpers.firstValue(of: db.watchActionsTagged([]))
+        XCTAssertTrue(untaggedByEmpty.isEmpty, "空集恒空")
     }
 
     func test_watchProjectsAndChildrenExcludeByStatus() async throws {
@@ -61,10 +69,10 @@ final class ProjectionTests: XCTestCase {
         _ = try TestHelpers.seedItem(db, id: "c-active", kind: .action, status: .active, parentID: project.id)
         _ = try TestHelpers.seedItem(db, id: "c-inbox", kind: .action, status: .inbox, parentID: project.id)
 
-        XCTAssertEqual(try await TestHelpers.firstValue(of: db.watchProjects()).map(\.id), [project.id],
-                       "projects 排除 archived/trashed")
-        XCTAssertEqual(try await TestHelpers.firstValue(of: db.watchChildren(projectID: project.id)).map(\.id),
-                       ["c-active"], "children 只含活跃子行动")
+        let projectIds = try await TestHelpers.firstValue(of: db.watchProjects()).map(\.id)
+        XCTAssertEqual(projectIds, [project.id], "projects 排除 archived/trashed")
+        let childrenIds = try await TestHelpers.firstValue(of: db.watchChildren(projectID: project.id)).map(\.id)
+        XCTAssertEqual(childrenIds, ["c-active"], "children 只含活跃子行动")
     }
 
     func test_watchTrashedOrdersByTrashedAtDescending() async throws {
