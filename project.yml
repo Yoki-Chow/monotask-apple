@@ -25,15 +25,38 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.monotask.app
+        PRODUCT_NAME: Monotask
+        SWIFT_VERSION: "5.0"
+      configs:
+        Debug:
+          ONLY_ACTIVE_ARCH: "YES"
+  MonotaskUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - MonotaskUITests
+    dependencies:
+      - target: Monotask
+    settings:
+      base:
+        PRODUCT_NAME: MonotaskUITests
+        TEST_TARGET_NAME: Monotask
+        SWIFT_VERSION: "5.0"
+      configs:
+        Debug:
+          ONLY_ACTIVE_ARCH: "YES"
 
 schemes:
   Monotask:
     build:
       targets:
         Monotask: all
+        MonotaskUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
+      targets:
+        - MonotaskUITests
     archive:
       config: Release
