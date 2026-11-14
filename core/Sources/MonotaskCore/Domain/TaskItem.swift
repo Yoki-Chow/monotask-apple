@@ -41,14 +41,15 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable, FetchableRec
     }
 }
 
-struct Tag: Equatable {
-    var id: String
-    var name: String
-    var parentID: String?
-    var isGroup: Bool
-    var deleted: Bool
-    var hlc: String
-    var updatedAt: Int
+/// 标签独立实体（contracts/schema.md tag 实体与挂载）：组也是标签（isGroup = true），deleted 为 tombstone。
+public struct Tag: Codable, Equatable, Sendable, FetchableRecord {
+    public var id: String
+    public var name: String
+    public var parentID: String?
+    public var isGroup: Bool
+    public var deleted: Bool
+    public var hlc: String
+    public var updatedAt: Int
 }
 
 struct ItemTag: Equatable {

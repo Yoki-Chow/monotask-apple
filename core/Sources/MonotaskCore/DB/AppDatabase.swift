@@ -103,13 +103,38 @@ public final class AppDatabase {
         return try reload(id)
     }
 
+    // —— local_meta KV 原语（settings.md 全部持久化经此落库，对齐 Flutter metaGet/metaSet）——
+
+    public func metaGet(_ key: String) throws -> String? {
+        try dbQueue.read { db in
+            try String.fetchOne(db, sql: "SELECT \"value\" FROM \"local_meta\" WHERE \"key\" = ?", arguments: [key])
+        }
+    }
+
+    public func metaSet(_ key: String, _ value: String) throws {
+        try dbQueue.write { db in
+            try db.execute(
+                sql: "INSERT OR REPLACE INTO \"local_meta\" (\"key\", \"value\") VALUES (?, ?)",
+                arguments: [key, value])
+        }
+    }
+
     /// cycleDays <= 0 = 永不清理；到期判断沿 Flutter 语义为严格小于 cutoff。
+    /// 同步门控（contracts/schema.md 物理删除门控）：条目可删当且仅当所有配对设备的
+    /// lastSyncHLC 均已追平该行 hlc（无 NULL、无更小游标）；无配对设备时恒可删。
+    /// 被挡下的条目不写 tombstone、不删行，留待下次触发。
     public func purgeExpiredTrash(cycleDays: Int) throws -> Int {
         if cycleDays <= 0 { return 0 }
         let cutoff = Self.wallClockMillis() - cycleDays * 86_400_000
         return try dbQueue.write { db in
-            try self.purgeMatching(db, where: "\"status\" = 'trashed' AND \"trashedAt\" < ?",
-                                   filterArguments: [cutoff.databaseValue])
+            try self.purgeMatching(db, where: """
+                "status" = 'trashed' AND "trashedAt" < ?
+                AND NOT EXISTS (
+                    SELECT 1 FROM "sync_peers"
+                    WHERE "lastSyncHLC" IS NULL OR "lastSyncHLC" < "task_items"."hlc"
+                )
+                """,
+                filterArguments: [cutoff.databaseValue])
         }
     }
 
