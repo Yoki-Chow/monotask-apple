@@ -2,7 +2,7 @@ name: Monotask
 
 options:
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "27.0"
   createIntermediateGroups: true
 
 packages:
@@ -45,6 +45,25 @@ targets:
       configs:
         Debug:
           ONLY_ACTIVE_ARCH: "YES"
+  MonotaskPrototype:
+    type: application
+    platform: iOS
+    sources:
+      - Prototype
+    info:
+      path: Support/ProtoInfo.plist
+      properties:
+        CFBundleDisplayName: proto
+        UILaunchScreen: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.monotask.prototype
+        PRODUCT_NAME: MonotaskPrototype
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+      configs:
+        Debug:
+          ONLY_ACTIVE_ARCH: "YES"
 
 schemes:
   Monotask:
@@ -60,3 +79,9 @@ schemes:
         - MonotaskUITests
     archive:
       config: Release
+  MonotaskPrototype:
+    build:
+      targets:
+        MonotaskPrototype: all
+    run:
+      config: Debug

@@ -1,6 +1,6 @@
 # xcodegen 与 Xcode 生成物，由 project.yml 重建
 Monotask.xcodeproj/
-Support/Info.plist
+Support/*.plist
 DerivedData/
 xcuserdata/
 *.xcuserstate
