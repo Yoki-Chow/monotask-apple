@@ -1,10 +1,10 @@
-// swift-tools-version:5.9
+// swift-tools-version:6.4
 import PackageDescription
 
 let package = Package(
     name: "MonotaskCore",
     platforms: [
-        .iOS(.v17),
+        .iOS(.v27),
         .macOS(.v14)
     ],
     products: [
@@ -27,5 +27,6 @@ let package = Package(
                 .product(name: "GRDB", package: "GRDB.swift")
             ]
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

@@ -15,7 +15,7 @@ Windows 开发机只维护 `project.yml` 与 `MonotaskApp/` 下的纯文本源�
 
 ### 前置
 
-- Xcode 15 及以上（含 iOS 17 SDK），并已选中 Command Line Tools：`sudo xcode-select -s /Applications/Xcode.app`。
+- Xcode 27 及以上（含 iOS 27 SDK），并已选中 Command Line Tools：`sudo xcode-select -s /Applications/Xcode.app`。
 - XcodeGen：`brew install xcodegen`。
 
 ### 命令序列
