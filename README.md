@@ -47,3 +47,5 @@ xcodebuild -project Monotask.xcodeproj -scheme Monotask -destination 'generic/pl
 1. 底部五个 Tab 依次为：行动、项目、收集、沉淀、设置。
 2. 启动后默认落在「收集」。
 3. 「设置」页展示一行 `deviceId: <设备ID>`。
+
+拆分冒烟：本行由 PR chore/1-pipeline-smoke 加入，验证 git-flow 与必需检查。
