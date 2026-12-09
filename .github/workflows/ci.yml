@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# 同一分支或 PR 的新提交到来时，取消还没跑完的上一次
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# 分支名、每个提交的标题、PR 标题 type 与分支前缀是否一致。规则见 monotask-spec 仓库的 .trae/rules/gitlab-workflow.md。
+# 检查脚本是 tools/check-git-flow.ps1，本地用同一条命令：tools\check-git-flow.ps1 -PullRequest <号>
+jobs:
+  git-flow:
+    name: git-flow
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check branch, commits and pull request title
+        shell: pwsh
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: tools/check-git-flow.ps1 -PullRequest ${{ github.event.pull_request.number }} -Repo ${{ github.repository }}
